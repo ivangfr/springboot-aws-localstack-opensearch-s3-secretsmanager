@@ -1,23 +1,14 @@
 package com.ivanfranchin.movieui.client;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.support.RestClientAdapter;
-import org.springframework.web.service.invoker.HttpServiceProxyFactory;
+import org.springframework.web.service.registry.HttpServiceGroup;
+import org.springframework.web.service.registry.ImportHttpServices;
 
 @Configuration
+@ImportHttpServices(
+        group = "movie-api",
+        types = MovieApiClient.class,
+        clientType = HttpServiceGroup.ClientType.REST_CLIENT
+)
 public class MovieApiClientConfig {
-
-    @Value("${movie-api.url}")
-    private String movieApiUrl;
-
-    @Bean
-    MovieApiClient movieApiClient(RestClient.Builder builder) {
-        RestClient restClient = builder.baseUrl(movieApiUrl).build();
-        RestClientAdapter adapter = RestClientAdapter.create(restClient);
-        HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(adapter).build();
-        return factory.createClient(MovieApiClient.class);
-    }
 }

@@ -120,7 +120,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
     In another terminal, run the command below:
     ```bash
     podman run --rm --name movie-ui -p 9081:9081 \
-      -e MOVIE_API_URL=http://movie-api:9080 \
+      -e SPRING_HTTP_SERVICECLIENT_MOVIE_API_BASE_URL=http://movie-api:9080 \
       --network=springboot-aws-localstack-opensearch-s3-secretsmanager_default \
       ivanfranchin/movie-ui:1.0.0
     ```
