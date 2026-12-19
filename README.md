@@ -2,7 +2,7 @@
 
 In this project, we will use [`LocalStack`](https://localstack.cloud/) to locally simulate some services provided by [`AWS Cloud`](https://aws.amazon.com/) such as [`OpenSearch`](https://aws.amazon.com/opensearch-service/), [`S3`](https://aws.amazon.com/s3/), and [`Secrets Manager`](https://aws.amazon.com/secrets-manager/). Additionally, to simplify the use of AWS managed services, we will use [`Spring Cloud AWS`](https://spring.io/projects/spring-cloud-aws).
 
-> **Note**: Check out the [`springboot-aws-localstack-dynamodb-lambda-sns-sqs`](https://github.com/ivangfr/springboot-aws-localstack-dynamodb-lambda-sns-sqs) repository. In it, we have developed two Spring Boot applications for producing and listening to news updates. We also utilized LocalStack to locally simulate AWS Cloud services such as [`DynamoDB`](https://aws.amazon.com/dynamodb/), [`Lambda`](https://aws.amazon.com/lambda/), [`SNS`](https://aws.amazon.com/sns/) and [`SQS`](https://aws.amazon.com/sqs/).
+> **Note**: Check out the [`springboot-aws-localstack-dynamodb-lambda-sns-sqs`](https://github.com/ivangfr/springboot-aws-localstack-dynamodb-lambda-sns-sqs) repository. In it, we have developed two Spring Boot applications for producing and listening to news updates. We have also utilized LocalStack to locally simulate AWS Cloud services such as [`DynamoDB`](https://aws.amazon.com/dynamodb/), [`Lambda`](https://aws.amazon.com/lambda/), [`SNS`](https://aws.amazon.com/sns/) and [`SQS`](https://aws.amazon.com/sqs/).
 
 ## Proof-of-Concepts & Articles
 
@@ -34,21 +34,21 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
   POST /api/movies/{imdb}/uploadPoster
   ```
 
-  The information of the movies, such as `imdb`, `title`, `year`, etc, are stored in `OpenSearch` that is hosted in `LocalStack`. The movie's `poster` is stored in `S3` buckets.
+  The information about the movies, such as `imdb`, `title`, `year`, etc., is stored in `OpenSearch` that is hosted in `LocalStack`. The movie's `poster` is stored in `S3` buckets.
 
-  The `movie-api` has access to [`OMDb API`](https://www.omdbapi.com/) to search and add easily new movies. To make requests to `OMDb API`, an `apiKey` is needed. This key is stored as a secret in `Secrets Manager`.
+  The `movie-api` has access to [`OMDb API`](https://www.omdbapi.com/) to easily search for and add new movies. To make requests to `OMDb API`, an `apiKey` is needed. This key is stored as a secret in `Secrets Manager`.
 
 - ### movie-ui
 
-  `Spring Boot` Java Web application with a user interface designed for searching movies indexed in `movie-api`. To populate its UI with movie data, `movie-ui` communicates with `movie-api` by making requests to its endpoints. The movie’s poster is retrieved from the `S3` bucket.
+  `Spring Boot` Java Web application with a user interface designed for searching movies indexed in `movie-api`. To populate its UI with movie data, `movie-ui` communicates with `movie-api` by making requests to `movie-api`'s endpoints. The movie’s poster is retrieved from the `S3` bucket.
 
 ## Prerequisites
 
-- [`Java 25`](https://www.oracle.com/java/technologies/downloads/#java25) or higher;
+- [`Java 25`](https://www.oracle.com/java/technologies/downloads/#java25) or higher.
 - A containerization tool (e.g., [`Docker`](https://www.docker.com), [`Podman`](https://podman.io), etc.)
-- [`OMDb API`](https://www.omdbapi.com/) KEY
+- [`OMDb API`](https://www.omdbapi.com/) KEY.
 
-  To search for movies in `OMDb API`, we need to obtain an API KEY from `OMDb API`. To do it, access https://www.omdbapi.com/apikey.aspx and follow the steps provided by the website.
+  To search for movies in `OMDb API`, we need to obtain an API KEY from `OMDb API`. To do so, access https://www.omdbapi.com/apikey.aspx and follow the steps provided by the website.
 
 ## Start and Initialize LocalStack
 
@@ -56,19 +56,19 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - Start `LocalStack` Docker container:
   ```bash
-  DEBUG=1 docker compose up -d
+  DEBUG=1 podman compose up -d
   ```
 
 - \[Optional\] Debug logs are enabled to provide more insights into what is happening. To monitor `localstack` Docker container logs, run the command below:
   ```bash
-  docker logs localstack
+  podman logs localstack
   ```
 
 - Initialize `LocalStack` by running the following script:
   ```bash
   ./init-localstack.sh <OMDB_API_KEY>
   ```
-  The script requires `OMDB_API_KEY` as first and unique argument. The script will create:
+  The script requires `OMDB_API_KEY` as the first and only argument. The script will create:
   - a domain for `OpenSearch` as well as the `movies` index using the `movies-settings.json` provided;
   - bucket `com.ivanfranchin.movieapi.posters` in `S3`;
   - a secret for `OMDB_API_KEY` in `Secrets Manager`.
@@ -85,12 +85,12 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - **movie-ui**
 
-  In another terminal and, inside the `springboot-aws-localstack-opensearch-s3-secretsmanager` root folder, run the command below:
+  In another terminal, inside the `springboot-aws-localstack-opensearch-s3-secretsmanager` root folder, run the command below:
   ```bash
   ./mvnw clean spring-boot:run --projects movie-ui
   ```
 
-## Running applications as Docker container
+## Running applications as Docker containers
 
 - ### Build Docker images
 
@@ -105,7 +105,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
     
     In a terminal, run the following command:
     ```bash
-    docker run --rm --name movie-api -p 9080:9080 \
+    podman run --rm --name movie-api -p 9080:9080 \
       -e AWS_REGION=eu-west-1 -e AWS_ACCESS_KEY_ID=key -e AWS_SECRET_ACCESS_KEY=secret \
       -e APP_TMPFOLDER=/tmp \
       --network=springboot-aws-localstack-opensearch-s3-secretsmanager_default \
@@ -116,7 +116,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
     In another terminal, run the command below:
     ```bash
-    docker run --rm --name movie-ui -p 9081:9081 \
+    podman run --rm --name movie-ui -p 9081:9081 \
       -e MOVIE_API_URL=http://movie-api:9080 \
       --network=springboot-aws-localstack-opensearch-s3-secretsmanager_default \
       ivanfranchin/movie-ui:1.0.0
@@ -157,9 +157,9 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 ## Shutdown
 
 - To stop the applications, go to the terminal where they are running and press `Ctrl+C`;
-- To stop and remove Docker Compose containers, network, and volumes, go to a terminal and, inside the `springboot-aws-localstack-opensearch-s3-secretsmanager` root folder, run the following command:
+- To stop and remove Compose containers, network, and volumes, go to a terminal, inside the `springboot-aws-localstack-opensearch-s3-secretsmanager` root folder, run the following command:
   ```bash
-  docker compose down -v
+  podman compose down -v
   ```
 
 ## Cleanup

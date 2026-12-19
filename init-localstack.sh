@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-if ! [[ $(docker ps -q -f name=localstack) ]]; then
+if ! [[ $(podman ps -q -f name=localstack) ]]; then
   echo "WARNING: The localstack Docker container is not running. Please, start it first."
   exit 1
 fi
@@ -21,12 +21,12 @@ echo "======================="
 echo
 echo "Installing jq"
 echo "-------------"
-docker exec -t localstack apt-get -y install jq
+podman exec -t localstack apt-get -y install jq
 
 echo
 echo "Creating OpenSearch domain"
 echo "--------------------------"
-docker exec -t localstack aws --endpoint-url=http://localhost:4566 opensearch create-domain --domain-name $OPENSEARCH_DOMAIN_NAME
+podman exec -t localstack aws --endpoint-url=http://localhost:4566 opensearch create-domain --domain-name $OPENSEARCH_DOMAIN_NAME
 
 echo
 echo "Waiting for OpenSearch domain creation to complete"
@@ -34,7 +34,7 @@ echo "--------------------------------------------------"
 TIMEOUT=$((7 * 60))  # set timeout to 7 minutes
 WAIT_INTERVAL=1
 for ((i=0; i<TIMEOUT; i+=WAIT_INTERVAL)); do
-  VAR=$(docker exec -t localstack aws --endpoint-url=http://localhost:4566 opensearch describe-domain --domain-name $OPENSEARCH_DOMAIN_NAME | jq ".DomainStatus.Processing")
+  VAR=$(podman exec -t localstack aws --endpoint-url=http://localhost:4566 opensearch describe-domain --domain-name $OPENSEARCH_DOMAIN_NAME | jq ".DomainStatus.Processing")
   if [ "$VAR" = false ] ; then
     echo
     echo "Processing completed!"
@@ -73,13 +73,13 @@ echo
 echo "Creating S3 bucket"
 echo "------------------"
 
-docker exec -t localstack aws --endpoint-url=http://localhost:4566 s3 mb s3://com.ivanfranchin.movieapi.posters
+podman exec -t localstack aws --endpoint-url=http://localhost:4566 s3 mb s3://com.ivanfranchin.movieapi.posters
 
 echo
 echo "Creating secrets in secretsmanager"
 echo "----------------------------------"
 
-docker exec -t localstack aws --endpoint-url=http://localhost:4566 secretsmanager create-secret --name /secrets/omdbApi --secret-string "{\"apiKey\": \"$OMDB_API_KEY\"}"
+podman exec -t localstack aws --endpoint-url=http://localhost:4566 secretsmanager create-secret --name /secrets/omdbApi --secret-string "{\"apiKey\": \"$OMDB_API_KEY\"}"
 
 echo
 echo "----------------------------------------"
