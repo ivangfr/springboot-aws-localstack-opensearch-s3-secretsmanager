@@ -1,12 +1,13 @@
 package com.ivanfranchin.movieapi.movie.controller;
 
 import com.ivanfranchin.movieapi.aws.PosterService;
-import com.ivanfranchin.movieapi.movie.controller.dto.SearchRequest;
-import com.ivanfranchin.movieapi.omdb.OmdbApiClient;
-import com.ivanfranchin.movieapi.omdb.OmdbResponse;
-import com.ivanfranchin.movieapi.movie.model.Movie;
-import com.ivanfranchin.movieapi.omdb.OmdbApiProperties;
 import com.ivanfranchin.movieapi.movie.MovieService;
+import com.ivanfranchin.movieapi.movie.controller.dto.SearchRequest;
+import com.ivanfranchin.movieapi.movie.model.Movie;
+import com.ivanfranchin.movieapi.omdb.OmdbApiClient;
+import com.ivanfranchin.movieapi.omdb.OmdbApiProperties;
+import com.ivanfranchin.movieapi.omdb.OmdbResponse;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,100 +21,107 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Optional;
-
 @RequiredArgsConstructor
 @Controller
 public class MoviesUiController {
 
-    private final MovieService movieService;
-    private final PosterService posterService;
-    private final OmdbApiClient omdbApiClient;
-    private final OmdbApiProperties omdbApiProperties;
+  private final MovieService movieService;
+  private final PosterService posterService;
+  private final OmdbApiClient omdbApiClient;
+  private final OmdbApiProperties omdbApiProperties;
 
-    @GetMapping("/")
-    public String getHome() {
-        return "redirect:/movies";
-    }
+  @GetMapping("/")
+  public String getHome() {
+    return "redirect:/movies";
+  }
 
-    @GetMapping("/movies")
-    public String getMovies(Model model) {
-        model.addAttribute("searchRequest", new SearchRequest());
-        model.addAttribute("addOmdbResponse", new OmdbResponse());
-        model.addAttribute("movies", movieService.getMovies());
-        return "movies";
-    }
+  @GetMapping("/movies")
+  public String getMovies(Model model) {
+    model.addAttribute("searchRequest", new SearchRequest());
+    model.addAttribute("addOmdbResponse", new OmdbResponse());
+    model.addAttribute("movies", movieService.getMovies());
+    return "movies";
+  }
 
-    @GetMapping("/movies/{imdb}")
-    public String getMovie(@PathVariable String imdb, Model model) {
-        Optional<Movie> movieOptional = movieService.getMovie(imdb);
-        if (movieOptional.isEmpty()) {
-            return "redirect:/movies";
-        }
-        model.addAttribute("movie", movieOptional.get());
-        return "movieDetail";
+  @GetMapping("/movies/{imdb}")
+  public String getMovie(@PathVariable String imdb, Model model) {
+    Optional<Movie> movieOptional = movieService.getMovie(imdb);
+    if (movieOptional.isEmpty()) {
+      return "redirect:/movies";
     }
+    model.addAttribute("movie", movieOptional.get());
+    return "movieDetail";
+  }
 
-    @PostMapping("/movies/search")
-    public String searchMovies(@ModelAttribute SearchRequest searchRequest,
-                               Model model,
-                               RedirectAttributes redirectAttributes) {
-        if (!StringUtils.hasText(searchRequest.getText())) {
-            return "redirect:/movies";
-        }
-        OmdbResponse omdbResponse;
-        try {
-            omdbResponse = omdbApiClient.getMovieByTitle(omdbApiProperties.getApiKey(), searchRequest.getText());
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error",
-                    String.format("An error occurred while searching for title containing '%s' in OMDb API! Error message: %s",
-                            searchRequest.getText(), e.getMessage()));
-            return "redirect:/movies";
-        }
-        if ("False".equals(omdbResponse.getResponse())) {
-            redirectAttributes.addFlashAttribute("error",
-                    String.format("No movies with title containing '%s' were found!", searchRequest.getText()));
-            return "redirect:/movies";
-        }
-        model.addAttribute("omdbResponse", omdbResponse);
-        model.addAttribute("addOmdbResponse", omdbResponse);
-        return "movies";
+  @PostMapping("/movies/search")
+  public String searchMovies(
+      @ModelAttribute SearchRequest searchRequest,
+      Model model,
+      RedirectAttributes redirectAttributes) {
+    if (!StringUtils.hasText(searchRequest.getText())) {
+      return "redirect:/movies";
     }
+    OmdbResponse omdbResponse;
+    try {
+      omdbResponse =
+          omdbApiClient.getMovieByTitle(omdbApiProperties.getApiKey(), searchRequest.getText());
+    } catch (Exception e) {
+      redirectAttributes.addFlashAttribute(
+          "error",
+          String.format(
+              "An error occurred while searching for title containing '%s' in OMDb API! Error message: %s",
+              searchRequest.getText(), e.getMessage()));
+      return "redirect:/movies";
+    }
+    if ("False".equals(omdbResponse.getResponse())) {
+      redirectAttributes.addFlashAttribute(
+          "error",
+          String.format(
+              "No movies with title containing '%s' were found!", searchRequest.getText()));
+      return "redirect:/movies";
+    }
+    model.addAttribute("omdbResponse", omdbResponse);
+    model.addAttribute("addOmdbResponse", omdbResponse);
+    return "movies";
+  }
 
-    @PutMapping("/movies")
-    public String putMovie(@RequestParam MultipartFile posterFile,
-                           @ModelAttribute Movie movie,
-                           RedirectAttributes redirectAttributes) {
-        try {
-            if (!posterFile.isEmpty()) {
-                movie.setPoster(posterService.uploadFile(posterFile));
-            }
-            movieService.saveMovie(movie);
-            redirectAttributes.addFlashAttribute("message",
-                    String.format("Movie '%s' updated successfully!", movie.getTitle()));
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error",
-                    String.format("An error occurred while updating movie '%s'!", movie.getTitle()));
-        }
-        return "redirect:/movies";
+  @PutMapping("/movies")
+  public String putMovie(
+      @RequestParam MultipartFile posterFile,
+      @ModelAttribute Movie movie,
+      RedirectAttributes redirectAttributes) {
+    try {
+      if (!posterFile.isEmpty()) {
+        movie.setPoster(posterService.uploadFile(posterFile));
+      }
+      movieService.saveMovie(movie);
+      redirectAttributes.addFlashAttribute(
+          "message", String.format("Movie '%s' updated successfully!", movie.getTitle()));
+    } catch (Exception e) {
+      redirectAttributes.addFlashAttribute(
+          "error", String.format("An error occurred while updating movie '%s'!", movie.getTitle()));
     }
+    return "redirect:/movies";
+  }
 
-    @PostMapping("/movies")
-    public String postMovie(@ModelAttribute OmdbResponse addOmdbResponse,
-                            @RequestParam String action,
-                            RedirectAttributes redirectAttributes) {
-        if ("cancel".equals(action)) {
-            return "redirect:/movies";
-        }
-        Movie movie = Movie.from(addOmdbResponse);
-        try {
-            movieService.saveMovie(movie);
-            redirectAttributes.addFlashAttribute("message",
-                    String.format("Movie '%s' added successfully!", addOmdbResponse.getTitle()));
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error",
-                    String.format("An error occurred while adding movie '%s'!", addOmdbResponse.getTitle()));
-        }
-        return "redirect:/movies";
+  @PostMapping("/movies")
+  public String postMovie(
+      @ModelAttribute OmdbResponse addOmdbResponse,
+      @RequestParam String action,
+      RedirectAttributes redirectAttributes) {
+    if ("cancel".equals(action)) {
+      return "redirect:/movies";
     }
+    Movie movie = Movie.from(addOmdbResponse);
+    try {
+      movieService.saveMovie(movie);
+      redirectAttributes.addFlashAttribute(
+          "message", String.format("Movie '%s' added successfully!", addOmdbResponse.getTitle()));
+    } catch (Exception e) {
+      redirectAttributes.addFlashAttribute(
+          "error",
+          String.format("An error occurred while adding movie '%s'!", addOmdbResponse.getTitle()));
+    }
+    return "redirect:/movies";
+  }
 }

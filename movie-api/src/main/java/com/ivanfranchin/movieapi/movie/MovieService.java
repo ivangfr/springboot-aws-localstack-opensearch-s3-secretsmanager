@@ -5,40 +5,40 @@ import com.ivanfranchin.movieapi.movie.exception.MovieNotFoundException;
 import com.ivanfranchin.movieapi.movie.exception.OpenSearchServiceException;
 import com.ivanfranchin.movieapi.movie.model.Movie;
 import com.ivanfranchin.movieapi.movie.rest.dto.SearchResponse;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @RequiredArgsConstructor
 @Service
 public class MovieService {
 
-    private final OpenSearchService openSearchService;
+  private final OpenSearchService openSearchService;
 
-    public Optional<Movie> getMovie(String imdb) {
-        return openSearchService.getMovie(imdb);
-    }
+  public Optional<Movie> getMovie(String imdb) {
+    return openSearchService.getMovie(imdb);
+  }
 
-    public List<Movie> getMovies() {
-        return SearchResponse.toMovieList(searchMovies(null));
-    }
+  public List<Movie> getMovies() {
+    return SearchResponse.toMovieList(searchMovies(null));
+  }
 
-    public Movie validateAndGetMovie(String imdb) {
-        return getMovie(imdb)
-                .orElseThrow(() -> new MovieNotFoundException(String.format("Movie with imdb '%s' not found", imdb)));
-    }
+  public Movie validateAndGetMovie(String imdb) {
+    return getMovie(imdb)
+        .orElseThrow(() ->
+            new MovieNotFoundException(String.format("Movie with imdb '%s' not found", imdb)));
+  }
 
-    public SearchResponse searchMovies(String title) {
-        try {
-            return SearchResponse.from(openSearchService.searchMovies(title));
-        } catch (OpenSearchServiceException e) {
-            return SearchResponse.createError(e.getMessage());
-        }
+  public SearchResponse searchMovies(String title) {
+    try {
+      return SearchResponse.from(openSearchService.searchMovies(title));
+    } catch (OpenSearchServiceException e) {
+      return SearchResponse.createError(e.getMessage());
     }
+  }
 
-    public Movie saveMovie(Movie movie) {
-        return openSearchService.saveMovie(movie);
-    }
+  public Movie saveMovie(Movie movie) {
+    return openSearchService.saveMovie(movie);
+  }
 }

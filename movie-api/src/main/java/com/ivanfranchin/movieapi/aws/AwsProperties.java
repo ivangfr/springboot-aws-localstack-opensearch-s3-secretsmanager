@@ -14,34 +14,25 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "aws")
 public class AwsProperties {
 
-    @NotBlank
-    private String endpoint;
+  @NotBlank private String endpoint;
 
-    @NotBlank
-    private String region;
+  @NotBlank private String region;
 
-    @NotNull
-    private OpenSearch opensearch;
+  @NotNull private OpenSearch opensearch;
 
-    @NotNull
-    private S3 s3;
+  @NotNull private S3 s3;
 
-    @Data
-    @Valid
-    public static class OpenSearch {
+  @Data
+  @Valid public static class OpenSearch {
 
-        @NotBlank
-        private String domain;
+    @NotBlank private String domain;
 
-        @NotBlank
-        private String indexes;
-    }
+    @NotBlank private String indexes;
+  }
 
-    @Data
-    @Valid
-    public static class S3 {
+  @Data
+  @Valid public static class S3 {
 
-        @NotBlank
-        private String bucketName;
-    }
+    @NotBlank private String bucketName;
+  }
 }

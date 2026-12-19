@@ -5,5 +5,5 @@ import lombok.Data;
 @Data
 public class SearchRequest {
 
-    private String text;
+  private String text;
 }

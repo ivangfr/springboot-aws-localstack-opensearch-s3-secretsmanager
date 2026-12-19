@@ -6,9 +6,7 @@ import org.springframework.web.service.registry.ImportHttpServices;
 
 @Configuration
 @ImportHttpServices(
-        group = "movie-api",
-        types = MovieApiClient.class,
-        clientType = HttpServiceGroup.ClientType.REST_CLIENT
-)
-public class MovieApiClientConfig {
-}
+    group = "movie-api",
+    types = MovieApiClient.class,
+    clientType = HttpServiceGroup.ClientType.REST_CLIENT)
+public class MovieApiClientConfig {}

@@ -1,8 +1,8 @@
 package com.ivanfranchin.movieapi.movie.rest;
 
 import com.ivanfranchin.movieapi.aws.PosterService;
-import com.ivanfranchin.movieapi.movie.model.Movie;
 import com.ivanfranchin.movieapi.movie.MovieService;
+import com.ivanfranchin.movieapi.movie.model.Movie;
 import com.ivanfranchin.movieapi.movie.rest.dto.AddMovieRequest;
 import com.ivanfranchin.movieapi.movie.rest.dto.MovieResponse;
 import com.ivanfranchin.movieapi.movie.rest.dto.SearchResponse;
@@ -27,37 +27,38 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/movies")
 public class MovieController {
 
-    private final MovieService movieService;
-    private final PosterService posterService;
+  private final MovieService movieService;
+  private final PosterService posterService;
 
-    @GetMapping
-    public SearchResponse searchMovie(@RequestParam(required = false) String title) {
-        log.info("Search movie with title {}", title);
-        return movieService.searchMovies(title);
-    }
+  @GetMapping
+  public SearchResponse searchMovie(@RequestParam(required = false) String title) {
+    log.info("Search movie with title {}", title);
+    return movieService.searchMovies(title);
+  }
 
-    @GetMapping("/{imdb}")
-    public MovieResponse getMovie(@PathVariable String imdb) {
-        log.info("Search movie with imdb {}", imdb);
-        Movie movie = movieService.validateAndGetMovie(imdb);
-        return MovieResponse.from(movie);
-    }
+  @GetMapping("/{imdb}")
+  public MovieResponse getMovie(@PathVariable String imdb) {
+    log.info("Search movie with imdb {}", imdb);
+    Movie movie = movieService.validateAndGetMovie(imdb);
+    return MovieResponse.from(movie);
+  }
 
-    @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping
-    public MovieResponse addMovie(@Valid @RequestBody AddMovieRequest addMovieRequest) {
-        log.info("Add movie {}", addMovieRequest);
-        Movie movie = movieService.saveMovie(Movie.from(addMovieRequest));
-        return MovieResponse.from(movie);
-    }
+  @ResponseStatus(HttpStatus.CREATED)
+  @PostMapping
+  public MovieResponse addMovie(@Valid @RequestBody AddMovieRequest addMovieRequest) {
+    log.info("Add movie {}", addMovieRequest);
+    Movie movie = movieService.saveMovie(Movie.from(addMovieRequest));
+    return MovieResponse.from(movie);
+  }
 
-    @PostMapping(value = "/{imdb}/uploadPoster", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public String uploadPoster(@PathVariable String imdb, @RequestParam("poster") MultipartFile poster) {
-        log.info("Upload poster with imdb {}", imdb);
-        Movie movie = movieService.validateAndGetMovie(imdb);
-        String uploadedFile = posterService.uploadFile(poster);
-        movie.setPoster(uploadedFile);
-        movieService.saveMovie(movie);
-        return uploadedFile;
-    }
+  @PostMapping(value = "/{imdb}/uploadPoster", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public String uploadPoster(
+      @PathVariable String imdb, @RequestParam("poster") MultipartFile poster) {
+    log.info("Upload poster with imdb {}", imdb);
+    Movie movie = movieService.validateAndGetMovie(imdb);
+    String uploadedFile = posterService.uploadFile(poster);
+    movie.setPoster(uploadedFile);
+    movieService.saveMovie(movie);
+    return uploadedFile;
+  }
 }

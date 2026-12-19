@@ -9,17 +9,14 @@ import software.amazon.awssdk.services.s3.model.ListObjectsRequest;
 @Service
 public class S3Service {
 
-    private final S3Client s3Client;
-    private final AwsProperties awsProperties;
+  private final S3Client s3Client;
+  private final AwsProperties awsProperties;
 
-    public boolean isFilePresent(String fileName) {
-        ListObjectsRequest listObjectsRequest = ListObjectsRequest.builder()
-                .bucket(awsProperties.getS3().getBucketName())
-                .build();
+  public boolean isFilePresent(String fileName) {
+    ListObjectsRequest listObjectsRequest =
+        ListObjectsRequest.builder().bucket(awsProperties.getS3().getBucketName()).build();
 
-        return s3Client.listObjects(listObjectsRequest)
-                .contents()
-                .stream()
-                .anyMatch(s3Object -> s3Object.key().equals(fileName));
-    }
+    return s3Client.listObjects(listObjectsRequest).contents().stream()
+        .anyMatch(s3Object -> s3Object.key().equals(fileName));
+  }
 }

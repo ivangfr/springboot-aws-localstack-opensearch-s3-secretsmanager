@@ -12,6 +12,5 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "omdbapi")
 public class OmdbApiProperties {
 
-    @NotBlank
-    private String apiKey;
+  @NotBlank private String apiKey;
 }

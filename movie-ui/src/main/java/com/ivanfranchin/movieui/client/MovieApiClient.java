@@ -10,9 +10,9 @@ import org.springframework.web.service.annotation.HttpExchange;
 @HttpExchange("/api/movies")
 public interface MovieApiClient {
 
-    @GetExchange("/{imdb}")
-    Movie getMovie(@PathVariable String imdb);
+  @GetExchange("/{imdb}")
+  Movie getMovie(@PathVariable String imdb);
 
-    @GetExchange
-    SearchResponse searchMovies(@RequestParam(required = false) String title);
+  @GetExchange
+  SearchResponse searchMovies(@RequestParam(required = false) String title);
 }
