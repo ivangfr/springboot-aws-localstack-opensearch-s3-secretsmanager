@@ -25,10 +25,10 @@
         <url/>
     </scm>
     <properties>
-        <amazon-awssdk.version>2.41.9</amazon-awssdk.version>
-        <spring-cloud-aws.version>4.0.0-M1</spring-cloud-aws.version>
-        <opensearch-rest-high-level-client.version>3.4.0</opensearch-rest-high-level-client.version>
-        <springdoc-openapi.version>3.0.1</springdoc-openapi.version>
+        <amazon-awssdk.version>2.61.1</amazon-awssdk.version>
+        <spring-cloud-aws.version>4.3.0-M1</spring-cloud-aws.version>
+        <opensearch-rest-high-level-client.version>3.10.1</opensearch-rest-high-level-client.version>
+        <springdoc-openapi.version>3.3.0</springdoc-openapi.version>
     </properties>
     <dependencies>
         <dependency>
@@ -133,28 +133,44 @@
     <build>
         <plugins>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <annotationProcessorPaths>
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                        </path>
-                    </annotationProcessorPaths>
-                </configuration>
-            </plugin>
-            <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <configuration>
-                    <excludes>
-                        <exclude>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                        </exclude>
-                    </excludes>
-                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>default-compile</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                        <configuration>
+                            <annotationProcessorPaths>
+                                <path>
+                                    <groupId>org.projectlombok</groupId>
+                                    <artifactId>lombok</artifactId>
+                                </path>
+                            </annotationProcessorPaths>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>default-testCompile</id>
+                        <phase>test-compile</phase>
+                        <goals>
+                            <goal>testCompile</goal>
+                        </goals>
+                        <configuration>
+                            <annotationProcessorPaths>
+                                <path>
+                                    <groupId>org.projectlombok</groupId>
+                                    <artifactId>lombok</artifactId>
+                                </path>
+                            </annotationProcessorPaths>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

@@ -3,7 +3,6 @@ package com.ivanfranchin.movieui.movie;
 import com.ivanfranchin.movieui.movie.dto.SearchRequest;
 import com.ivanfranchin.movieui.movie.model.Movie;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
@@ -16,7 +15,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 import java.util.Optional;
 
-@Slf4j
 @RequiredArgsConstructor
 @Controller
 public class MoviesController {

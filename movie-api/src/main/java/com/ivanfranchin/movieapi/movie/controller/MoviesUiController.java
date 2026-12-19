@@ -8,7 +8,6 @@ import com.ivanfranchin.movieapi.movie.model.Movie;
 import com.ivanfranchin.movieapi.omdb.OmdbApiProperties;
 import com.ivanfranchin.movieapi.movie.MovieService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
@@ -23,7 +22,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Optional;
 
-@Slf4j
 @RequiredArgsConstructor
 @Controller
 public class MoviesUiController {

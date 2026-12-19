@@ -5,14 +5,12 @@ import com.ivanfranchin.movieapi.movie.exception.MovieNotFoundException;
 import com.ivanfranchin.movieapi.movie.model.Movie;
 import com.ivanfranchin.movieapi.movie.rest.dto.SearchResponse;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-@Slf4j
 @RequiredArgsConstructor
 @Service
 public class MovieService {
