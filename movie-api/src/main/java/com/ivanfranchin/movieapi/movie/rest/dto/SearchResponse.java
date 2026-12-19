@@ -3,8 +3,6 @@ package com.ivanfranchin.movieapi.movie.rest.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.ivanfranchin.movieapi.movie.model.Movie;
-import org.opensearch.search.SearchHit;
-import org.opensearch.search.SearchHits;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -29,14 +27,15 @@ public record SearchResponse(List<Hit> hits, Error error) {
     public record Error(String message) {
     }
 
-    public static SearchResponse from(SearchHits searchHits) {
+    @SuppressWarnings("unchecked")
+    public static SearchResponse from(org.opensearch.client.opensearch.core.SearchResponse<Map> searchResponse) {
         List<SearchResponse.Hit> hits = new ArrayList<>();
-        for (SearchHit searchHit : searchHits.getHits()) {
+        for (var searchHit : searchResponse.hits().hits()) {
             hits.add(new SearchResponse.Hit(
-                    searchHit.getIndex(),
-                    searchHit.getId(),
-                    searchHit.getScore(),
-                    searchHit.getSourceAsMap()
+                    searchHit.index(),
+                    searchHit.id(),
+                    searchHit.score() == null ? null : searchHit.score().floatValue(),
+                    searchHit.source()
             ));
         }
         return new SearchResponse(hits);

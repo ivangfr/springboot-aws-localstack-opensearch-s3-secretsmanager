@@ -3,18 +3,12 @@ package com.ivanfranchin.movieapi.aws;
 import com.ivanfranchin.movieapi.movie.exception.OpenSearchServiceException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.opensearch.action.get.GetRequest;
-import org.opensearch.action.get.GetResponse;
-import org.opensearch.action.index.IndexRequest;
-import org.opensearch.action.index.IndexResponse;
-import org.opensearch.action.search.SearchRequest;
-import org.opensearch.action.search.SearchResponse;
-import org.opensearch.client.RequestOptions;
-import org.opensearch.client.RestHighLevelClient;
-import org.opensearch.common.xcontent.XContentType;
-import org.opensearch.index.query.QueryBuilders;
-import org.opensearch.search.SearchHits;
-import org.opensearch.search.builder.SearchSourceBuilder;
+import org.opensearch.client.opensearch.OpenSearchClient;
+import org.opensearch.client.opensearch._types.FieldValue;
+import org.opensearch.client.opensearch.core.GetResponse;
+import org.opensearch.client.opensearch.core.IndexRequest;
+import org.opensearch.client.opensearch.core.IndexResponse;
+import org.opensearch.client.opensearch.core.SearchResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -31,32 +25,35 @@ import java.util.Optional;
 @Service
 public class OpenSearchService {
 
-    private final RestHighLevelClient restHighLevelClient;
+    private final OpenSearchClient openSearchClient;
     private final AwsProperties awsProperties;
     private final PosterService posterService;
 
+    @SuppressWarnings("unchecked")
     public Map<String, Object> getMovie(String imdb) {
         try {
-            GetRequest getRequest = new GetRequest(awsProperties.getOpensearch().getIndexes(), imdb);
-            GetResponse getResponse = restHighLevelClient.get(getRequest, RequestOptions.DEFAULT);
-            return getResponse.getSource();
+            GetResponse<Map> getResponse = openSearchClient.get(
+                    get -> get.index(awsProperties.getOpensearch().getIndexes()).id(imdb), Map.class);
+            return getResponse.source();
         } catch (Exception e) {
             String errorMessage = String.format("An exception occurred while getting document with imdb '%s'. %s", imdb, e.getMessage());
             throw new OpenSearchServiceException(errorMessage, e);
         }
     }
 
-    public SearchHits searchMovies(String title) {
+    public SearchResponse<Map> searchMovies(String title) {
         try {
-            SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-            searchSourceBuilder.size(50).sort("createdAt");
-            if (StringUtils.hasText(title)) {
-                searchSourceBuilder.query(QueryBuilders.matchQuery("title", title));
-            }
-            SearchRequest searchRequest = new SearchRequest(awsProperties.getOpensearch().getIndexes())
-                    .source(searchSourceBuilder);
-            SearchResponse searchResponse = restHighLevelClient.search(searchRequest, RequestOptions.DEFAULT);
-            return searchResponse.getHits();
+            return openSearchClient.search(search -> {
+                search.index(awsProperties.getOpensearch().getIndexes())
+                        .size(50)
+                        .sort(sort -> sort.field(field -> field.field("createdAt")));
+                if (StringUtils.hasText(title)) {
+                    search.query(query -> query.match(match -> match
+                            .field("title")
+                            .query(FieldValue.of(title))));
+                }
+                return search;
+            }, Map.class);
         } catch (Exception e) {
             String errorMessage = String.format("An exception occurred while searching for title '%s'. %s", title, e.getMessage());
             throw new OpenSearchServiceException(errorMessage, e);
@@ -66,11 +63,13 @@ public class OpenSearchService {
     public Map<String, Object> saveMovie(Map<String, Object> movieMap) {
         try {
             handlePoster(movieMap);
-            IndexRequest indexRequest = new IndexRequest(awsProperties.getOpensearch().getIndexes())
-                    .source(movieMap, XContentType.JSON)
-                    .id(String.valueOf(movieMap.get("imdb")));
-            IndexResponse indexResponse = restHighLevelClient.index(indexRequest, RequestOptions.DEFAULT);
-            log.info("Document for '{}' {} successfully in ES!", movieMap, indexResponse.getResult());
+            IndexRequest<Map<String, Object>> indexRequest = new IndexRequest.Builder<Map<String, Object>>()
+                    .index(awsProperties.getOpensearch().getIndexes())
+                    .id(String.valueOf(movieMap.get("imdb")))
+                    .document(movieMap)
+                    .build();
+            IndexResponse indexResponse = openSearchClient.index(indexRequest);
+            log.info("Document for '{}' {} successfully in ES!", movieMap, indexResponse.result());
             // We could have set back to the movieMap the indexResponse.getId() value
             // However, the imdb is already the id so, we keep the same movieMap
             return movieMap;

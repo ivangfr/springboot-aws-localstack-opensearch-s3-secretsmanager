@@ -27,7 +27,7 @@
     <properties>
         <amazon-awssdk.version>2.61.1</amazon-awssdk.version>
         <spring-cloud-aws.version>4.3.0-M1</spring-cloud-aws.version>
-        <opensearch-rest-high-level-client.version>3.10.1</opensearch-rest-high-level-client.version>
+        <opensearch-java.version>3.11.0</opensearch-java.version>
         <springdoc-openapi.version>3.3.0</springdoc-openapi.version>
     </properties>
     <dependencies>
@@ -67,8 +67,8 @@
         <!-- OpenSearch -->
         <dependency>
             <groupId>org.opensearch.client</groupId>
-            <artifactId>opensearch-rest-high-level-client</artifactId>
-            <version>${opensearch-rest-high-level-client.version}</version>
+            <artifactId>opensearch-java</artifactId>
+            <version>${opensearch-java.version}</version>
         </dependency>
 
         <!-- SpringDoc OpenApi -->
