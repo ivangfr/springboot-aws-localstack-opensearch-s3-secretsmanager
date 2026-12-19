@@ -6,7 +6,6 @@ import com.ivanfranchin.movieui.movie.model.Movie;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @JsonInclude(Include.NON_NULL)
@@ -16,7 +15,7 @@ public record SearchResponse(List<Hit> hits, Error error) {
         this(null, null);
     }
 
-    public record Hit(String index, String id, Float score, Map<String, Object> source) {
+    public record Hit(String index, String id, Double score, Movie source) {
     }
 
     public record Error(String message) {
@@ -29,7 +28,6 @@ public record SearchResponse(List<Hit> hits, Error error) {
         return searchResponse.hits()
                 .stream()
                 .map(SearchResponse.Hit::source)
-                .map(Movie::from)
                 .collect(Collectors.toList());
     }
 }

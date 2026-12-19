@@ -90,7 +90,7 @@ public class MoviesUiController {
             }
             movieService.saveMovie(movie);
             redirectAttributes.addFlashAttribute("message",
-                    String.format("Movie '%s' updated successfully! Refresh the page in case it's not showing the updated version.", movie.getTitle()));
+                    String.format("Movie '%s' updated successfully!", movie.getTitle()));
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error",
                     String.format("An error occurred while updating movie '%s'!", movie.getTitle()));
@@ -109,7 +109,7 @@ public class MoviesUiController {
         try {
             movieService.saveMovie(movie);
             redirectAttributes.addFlashAttribute("message",
-                    String.format("Movie '%s' added successfully! Refresh the page in case it's not showing.", addOmdbResponse.getTitle()));
+                    String.format("Movie '%s' added successfully!", addOmdbResponse.getTitle()));
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error",
                     String.format("An error occurred while adding movie '%s'!", addOmdbResponse.getTitle()));
