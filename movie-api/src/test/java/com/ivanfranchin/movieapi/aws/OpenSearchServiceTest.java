@@ -39,13 +39,13 @@ import org.opensearch.client.util.ObjectBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.test.context.ContextConfiguration;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @SuppressWarnings("unchecked")
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = {OpenSearchService.class, OpenSearchServiceTest.TestConfig.class})
+@Import({OpenSearchService.class, OpenSearchServiceTest.TestConfig.class})
 class OpenSearchServiceTest {
 
   private static final String INDEX = "movies";

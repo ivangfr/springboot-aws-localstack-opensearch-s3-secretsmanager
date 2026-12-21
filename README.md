@@ -165,6 +165,25 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
   podman compose down -v
   ```
 
+## Running Tests
+
+In a terminal, make sure you are inside the `springboot-aws-localstack-opensearch-s3-secretsmanager` root folder:
+
+- **movie-api**
+  ```bash
+  ./mvnw clean test --projects movie-api
+  ```
+
+- **movie-ui**
+  ```bash
+  ./mvnw clean test --projects movie-ui
+  ```
+
+- Alternatively, to run all tests at once:
+  ```bash
+  ./mvnw clean test
+  ```
+
 ## Cleanup
 
 To remove the Docker images created by this project, go to a terminal and, inside the `springboot-aws-localstack-opensearch-s3-secretsmanager` root folder, run the script below:
