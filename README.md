@@ -59,12 +59,12 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - Start `LocalStack` Docker container:
   ```bash
-  DEBUG=1 podman compose up -d
+  DEBUG=1 docker compose up -d
   ```
 
 - \[Optional\] Debug logs are enabled to provide more insights into what is happening. To monitor `localstack` Docker container logs, run the command below:
   ```bash
-  podman logs localstack
+  docker logs localstack
   ```
 
 - Initialize `LocalStack` by running the following script:
@@ -108,7 +108,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
     
     In a terminal, run the following command:
     ```bash
-    podman run --rm --name movie-api -p 9080:9080 \
+    docker run --rm --name movie-api -p 9080:9080 \
       -e AWS_REGION=eu-west-1 -e AWS_ACCESS_KEY_ID=key -e AWS_SECRET_ACCESS_KEY=secret \
       -e APP_TMPFOLDER=/tmp \
       --network=springboot-aws-localstack-opensearch-s3-secretsmanager_default \
@@ -119,7 +119,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
     In another terminal, run the command below:
     ```bash
-    podman run --rm --name movie-ui -p 9081:9081 \
+    docker run --rm --name movie-ui -p 9081:9081 \
       -e SPRING_HTTP_SERVICECLIENT_MOVIE_API_BASE_URL=http://movie-api:9080 \
       --network=springboot-aws-localstack-opensearch-s3-secretsmanager_default \
       ivanfranchin/movie-ui:1.0.0
@@ -162,7 +162,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 - To stop the applications, go to the terminal where they are running and press `Ctrl+C`;
 - To stop and remove Compose containers, network, and volumes, go to a terminal, inside the `springboot-aws-localstack-opensearch-s3-secretsmanager` root folder, run the following command:
   ```bash
-  podman compose down -v
+  docker compose down -v
   ```
 
 ## Running Tests
