@@ -6,7 +6,7 @@ import com.ivanfranchin.movieui.movie.model.Movie;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class SearchResponseTest {
+class SearchResponseTests {
 
   @Test
   void toMovieListReturnsSources() {

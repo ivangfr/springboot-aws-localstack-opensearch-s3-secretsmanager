@@ -7,7 +7,7 @@ import com.ivanfranchin.movieapi.movie.model.MovieHit;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class SearchResponseTest {
+class SearchResponseTests {
 
   @Test
   void fromMapsMovieHits() {

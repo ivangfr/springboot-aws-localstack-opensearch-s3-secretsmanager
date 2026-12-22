@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.web.multipart.MultipartFile;
 
 @WebMvcTest(MoviesUiController.class)
-class MoviesUiControllerTest {
+class MoviesUiControllerTests {
 
   private static final RequestPostProcessor PUT =
       request -> {

@@ -8,10 +8,10 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import org.junit.jupiter.api.Test;
 
-class MovieTest {
+class MovieTests {
 
   @Test
-  void fromAddMovieRequestMapsFields() throws MalformedURLException {
+  void toDomainMapsAddMovieRequestFields() throws MalformedURLException {
     AddMovieRequest request =
         new AddMovieRequest(
             "tt0106489",
@@ -30,7 +30,7 @@ class MovieTest {
             "United States",
             "1 win & 3 nominations");
 
-    Movie movie = Movie.from(request);
+    Movie movie = request.toDomain();
 
     assertThat(movie.getImdb()).isEqualTo("tt0106489");
     assertThat(movie.getTitle()).isEqualTo("A Bronx Tale");

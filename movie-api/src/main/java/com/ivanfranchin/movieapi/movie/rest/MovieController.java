@@ -47,7 +47,7 @@ public class MovieController {
   @PostMapping
   public MovieResponse addMovie(@Valid @RequestBody AddMovieRequest addMovieRequest) {
     log.info("Add movie {}", addMovieRequest);
-    Movie movie = movieService.saveMovie(Movie.from(addMovieRequest));
+    Movie movie = movieService.saveMovie(addMovieRequest.toDomain());
     return MovieResponse.from(movie);
   }
 

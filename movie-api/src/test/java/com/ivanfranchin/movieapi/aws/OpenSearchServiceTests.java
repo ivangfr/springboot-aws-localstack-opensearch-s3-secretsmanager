@@ -45,8 +45,8 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @SuppressWarnings("unchecked")
 @ExtendWith(SpringExtension.class)
-@Import({OpenSearchService.class, OpenSearchServiceTest.TestConfig.class})
-class OpenSearchServiceTest {
+@Import({OpenSearchService.class, OpenSearchServiceTests.TestConfig.class})
+class OpenSearchServiceTests {
 
   private static final String INDEX = "movies";
   private static final String NOT_AVAILABLE_POSTER =

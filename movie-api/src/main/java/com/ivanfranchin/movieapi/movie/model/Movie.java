@@ -1,6 +1,5 @@
 package com.ivanfranchin.movieapi.movie.model;
 
-import com.ivanfranchin.movieapi.movie.rest.dto.AddMovieRequest;
 import com.ivanfranchin.movieapi.omdb.OmdbResponse;
 import java.time.Clock;
 import lombok.AllArgsConstructor;
@@ -29,27 +28,6 @@ public class Movie {
   private String country;
   private String awards;
   private Long createdAt;
-
-  public static Movie from(AddMovieRequest addMovieRequest) {
-    return new Movie(
-        addMovieRequest.imdb(),
-        addMovieRequest.title(),
-        null,
-        addMovieRequest.posterUrl().toString(),
-        addMovieRequest.year(),
-        addMovieRequest.released(),
-        addMovieRequest.imdbRating(),
-        addMovieRequest.genre(),
-        addMovieRequest.runtime(),
-        addMovieRequest.director(),
-        addMovieRequest.writer(),
-        addMovieRequest.actors(),
-        addMovieRequest.plot(),
-        addMovieRequest.language(),
-        addMovieRequest.country(),
-        addMovieRequest.awards(),
-        Clock.systemDefaultZone().millis());
-  }
 
   public static Movie from(OmdbResponse omdbResponse) {
     return new Movie(

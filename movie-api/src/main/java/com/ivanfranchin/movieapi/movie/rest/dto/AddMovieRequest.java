@@ -1,8 +1,10 @@
 package com.ivanfranchin.movieapi.movie.rest.dto;
 
+import com.ivanfranchin.movieapi.movie.model.Movie;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import java.net.URL;
+import java.time.Clock;
 
 public record AddMovieRequest(
     @Schema(example = "tt0106489") @NotBlank String imdb,
@@ -25,4 +27,26 @@ public record AddMovieRequest(
         String plot,
     @Schema(example = "English, Italian") String language,
     @Schema(example = "United States") String country,
-    @Schema(example = "1 win & 3 nominations") String awards) {}
+    @Schema(example = "1 win & 3 nominations") String awards) {
+
+  public Movie toDomain() {
+    return new Movie(
+        imdb,
+        title,
+        null,
+        posterUrl.toString(),
+        year,
+        released,
+        imdbRating,
+        genre,
+        runtime,
+        director,
+        writer,
+        actors,
+        plot,
+        language,
+        country,
+        awards,
+        Clock.systemDefaultZone().millis());
+  }
+}

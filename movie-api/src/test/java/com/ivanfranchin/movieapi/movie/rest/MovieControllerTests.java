@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.multipart.MultipartFile;
 
 @WebMvcTest(MovieController.class)
-class MovieControllerTest {
+class MovieControllerTests {
 
   @Autowired private MockMvc mockMvc;
 
