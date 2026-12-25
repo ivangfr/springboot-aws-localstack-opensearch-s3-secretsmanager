@@ -1,5 +1,4 @@
-$(function () {
-  $(".message").on("click", function () {
-    $(this).closest(".message").transition("fade");
-  });
-});
+function dismissBanner(banner) {
+  banner.classList.add("banner-hidden");
+  setTimeout(() => banner.remove(), 300);
+}

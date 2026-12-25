@@ -2,75 +2,152 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <title>Movies-Api</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.css"
-    />
+    <title>Movies-UI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #030712;
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #111827;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #374151;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #4b5563;
+      }
+    </style>
   </head>
 
-  <body>
+  <body class="min-h-screen text-gray-200">
     <main>
-      <div class="ui stackable menu">
-        <a th:href="@{/movies}" class="header item">< Back</a>
-      </div>
+      <!-- Navbar -->
+      <nav class="border-b border-gray-800 bg-gray-900/80 backdrop-blur">
+        <div class="mx-auto max-w-7xl px-4 py-3">
+          <a
+            th:href="@{/movies}"
+            class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-300 transition hover:bg-gray-800 hover:text-teal-400"
+          >
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"
+              />
+            </svg>
+            Back to movies
+          </a>
+        </div>
+      </nav>
 
-      <div class="ui container">
-        <div class="ui two column grid">
-          <div class="column">
-            <img class="ui centered large image" th:src="@{${movie.poster}}" />
+      <div class="mx-auto max-w-5xl px-4 py-8">
+        <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_2fr]">
+          <!-- Poster -->
+          <div>
+            <img
+              th:src="@{${movie.poster}}"
+              th:alt="${movie.title}"
+              class="w-full rounded-xl border border-gray-800 shadow-2xl"
+            />
           </div>
-          <div class="column">
-            <div class="ui large segment">
-              <div class="ui teal ribbon label">Imdb</div>
-              <span th:text="${movie.imdb}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Title</div>
-              <span th:text="${movie.title}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Year</div>
-              <span th:text="${movie.year}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Released</div>
-              <span th:text="${movie.released}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Imdb Rating</div>
-              <span th:text="${movie.imdbRating}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Genre</div>
-              <span th:text="${movie.genre}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Runtime</div>
-              <span th:text="${movie.runtime}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Director</div>
-              <span th:text="${movie.director}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Writer</div>
-              <span th:text="${movie.writer}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Actors</div>
-              <span th:text="${movie.actors}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Plot</div>
-              <span th:text="${movie.plot}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Language</div>
-              <span th:text="${movie.language}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Country</div>
-              <span th:text="${movie.country}"></span>
-              <p></p>
-              <div class="ui teal ribbon label">Awards</div>
-              <span th:text="${movie.awards}"></span>
-              <p></p>
+
+          <!-- Details -->
+          <div
+            class="rounded-xl border border-gray-800 bg-gray-900 p-6 shadow-lg"
+          >
+            <h1
+              class="mb-1 text-2xl font-bold tracking-tight text-gray-100"
+              th:text="${movie.title}"
+            >
+              Title
+            </h1>
+            <div class="mb-6 flex flex-wrap items-center gap-2">
+              <span
+                class="rounded-full bg-teal-900/40 px-2.5 py-0.5 text-xs font-semibold text-teal-300 ring-1 ring-teal-700/50"
+                th:text="${movie.year}"
+              >
+                Year
+              </span>
+              <span
+                class="rounded-full bg-amber-900/40 px-2.5 py-0.5 text-xs font-semibold text-amber-300 ring-1 ring-amber-700/50"
+                th:text="'IMDb ' + ${movie.imdbRating}"
+              >
+                IMDb Rating
+              </span>
+              <span
+                class="rounded-full bg-gray-800 px-2.5 py-0.5 text-xs font-semibold text-gray-400 ring-1 ring-gray-700"
+                th:text="${movie.runtime}"
+              >
+                Runtime
+              </span>
+              <span
+                th:each="genre : ${#strings.setSplit(movie.genre, ',')}"
+                class="rounded-full bg-gray-800 px-2.5 py-0.5 text-xs font-semibold text-gray-400 ring-1 ring-gray-700"
+                th:text="${#strings.trim(genre)}"
+              >
+                Genre
+              </span>
             </div>
+
+            <dl class="divide-y divide-gray-800">
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Imdb</dt>
+                <dd th:text="${movie.imdb}"></dd>
+              </div>
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Released</dt>
+                <dd th:text="${movie.released}"></dd>
+              </div>
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Director</dt>
+                <dd th:text="${movie.director}"></dd>
+              </div>
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Writer</dt>
+                <dd th:text="${movie.writer}"></dd>
+              </div>
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Actors</dt>
+                <dd th:text="${movie.actors}"></dd>
+              </div>
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Plot</dt>
+                <dd
+                  class="leading-relaxed text-gray-300"
+                  th:text="${movie.plot}"
+                ></dd>
+              </div>
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Language</dt>
+                <dd th:text="${movie.language}"></dd>
+              </div>
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Country</dt>
+                <dd th:text="${movie.country}"></dd>
+              </div>
+              <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                <dt class="font-medium text-gray-500">Awards</dt>
+                <dd th:text="${movie.awards}"></dd>
+              </div>
+            </dl>
           </div>
         </div>
       </div>
     </main>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.js"></script>
   </body>
 </html>

@@ -3,139 +3,240 @@
   <head>
     <meta charset="UTF-8" />
     <title>Movies-API</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.css"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #f3f4f6;
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f3f4f6;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+      }
+
+      /* Fade-in for newly rendered items */
+      .fade-in {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Dismissing banners */
+      .banner-hidden {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      .banner {
+        transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+      }
+    </style>
   </head>
 
-  <body>
+  <body class="min-h-screen text-gray-900">
     <main>
-      <div class="ui stackable massive menu">
-        <a th:href="@{/movies}" class="header item">Movies-API</a>
-        <form
-          th:action="@{/movies/search}"
-          th:object="${searchRequest}"
-          method="post"
+      <!-- Navbar -->
+      <nav class="border-b border-gray-200 bg-white shadow-sm">
+        <div
+          class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div class="ui category search item">
-            <div class="ui icon input">
+          <a
+            th:href="@{/movies}"
+            class="flex items-center gap-2 text-lg font-bold tracking-tight text-teal-600"
+          >
+            <svg
+              class="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V7.5m18 0V6a1.5 1.5 0 0 0-1.5-1.5h-15A1.5 1.5 0 0 0 3 6v1.5m18 0v.008l-9 4.5-9-4.5v-.008"
+              />
+            </svg>
+            Movies-API
+          </a>
+          <form
+            th:action="@{/movies/search}"
+            th:object="${searchRequest}"
+            method="post"
+          >
+            <div class="relative">
+              <svg
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m21 21-5.25-5.25M21 21H13.5M9 16.5h1.5"
+                />
+              </svg>
               <input
-                class="prompt"
                 type="text"
                 autocomplete="off"
                 th:field="*{text}"
                 placeholder="Search in OMDb API..."
+                class="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-4 text-sm text-gray-900 placeholder-gray-400 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500 sm:w-72"
               />
-              <i class="search icon"></i>
             </div>
-          </div>
-        </form>
-      </div>
-
-      <div
-        class="ui floating positive message"
-        th:if="${message}"
-        style="cursor: pointer"
-      >
-        <div class="ui center aligned header" th:text="${message}"></div>
-      </div>
-      <div
-        class="ui floating negative message"
-        th:if="${error}"
-        style="cursor: pointer"
-      >
-        <div class="ui center aligned header" th:text="${error}"></div>
-      </div>
-
-      <div class="ui container">
-        <div
-          class="ui five stackable doubling centered link cards"
-          th:if="${omdbResponse} == null"
-          style="margin-top: 10px"
-        >
-          <a
-            class="ui centered card"
-            th:each="movie:${movies}"
-            th:href="@{/movies/{imdb}(imdb=${movie.imdb})}"
-          >
-            <div class="image">
-              <img th:src="@{${movie.poster}}" />
-            </div>
-            <div class="content">
-              <div class="ui center aligned header" th:text="${movie.title}">
-                Title
-              </div>
-            </div>
-          </a>
+          </form>
         </div>
+      </nav>
 
+      <div class="mx-auto max-w-7xl px-4 py-6">
+        <!-- Banners -->
         <div
-          class="ui grid"
-          th:if="${omdbResponse} != null"
-          style="margin-top: 10px"
-        >
-          <div class="six wide column">
-            <img class="ui image" th:src="@{${omdbResponse.posterUrl}}" />
-          </div>
-          <div class="ten wide column">
-            <div class="ui large relaxed list">
-              <div class="item">
-                <div class="ui horizontal label">Imdb</div>
-                <span th:text="${omdbResponse.imdb}"></span>
+          class="banner fade-in mb-6 cursor-pointer rounded-lg border border-teal-200 bg-teal-50 px-4 py-3 text-center text-sm font-medium text-teal-700"
+          th:if="${message}"
+          th:text="${message}"
+          onclick="dismissBanner(this)"
+        ></div>
+        <div
+          class="banner fade-in mb-6 cursor-pointer rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-medium text-red-600"
+          th:if="${error}"
+          th:text="${error}"
+          onclick="dismissBanner(this)"
+        ></div>
+
+        <!-- OMDb search result -->
+        <div class="mx-auto max-w-5xl" th:if="${omdbResponse} != null">
+          <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_2fr]">
+            <!-- Poster -->
+            <div>
+              <img
+                th:src="@{${omdbResponse.posterUrl}}"
+                th:alt="${omdbResponse.title}"
+                class="w-full rounded-xl border border-gray-200 shadow-lg"
+              />
+            </div>
+
+            <!-- Details -->
+            <div
+              class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+            >
+              <h1
+                class="mb-1 text-2xl font-bold tracking-tight text-gray-900"
+                th:text="${omdbResponse.title}"
+              >
+                Title
+              </h1>
+              <div class="mb-6 flex flex-wrap items-center gap-2">
+                <span
+                  class="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-teal-200"
+                  th:text="${omdbResponse.year}"
+                >
+                  Year
+                </span>
+                <span
+                  class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-600 ring-1 ring-amber-200"
+                  th:text="'IMDb ' + ${omdbResponse.imdbRating}"
+                >
+                  IMDb Rating
+                </span>
+                <span
+                  class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600 ring-1 ring-gray-200"
+                  th:text="${omdbResponse.runtime}"
+                >
+                  Runtime
+                </span>
+                <span
+                  th:each="genre : ${#strings.setSplit(omdbResponse.genre, ',')}"
+                  class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600 ring-1 ring-gray-200"
+                  th:text="${#strings.trim(genre)}"
+                >
+                  Genre
+                </span>
               </div>
-              <div class="item">
-                <div class="ui horizontal label">Title</div>
-                <span th:text="${omdbResponse.title}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Year</div>
-                <span th:text="${omdbResponse.year}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Released</div>
-                <span th:text="${omdbResponse.released}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Imdb Rating</div>
-                <span th:text="${omdbResponse.imdbRating}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Genre</div>
-                <span th:text="${omdbResponse.genre}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Runtime</div>
-                <span th:text="${omdbResponse.runtime}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Director</div>
-                <span th:text="${omdbResponse.director}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Writer</div>
-                <span th:text="${omdbResponse.writer}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Actors</div>
-                <span th:text="${omdbResponse.actors}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Plot</div>
-                <span th:text="${omdbResponse.plot}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Language</div>
-                <span th:text="${omdbResponse.language}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Country</div>
-                <span th:text="${omdbResponse.country}"></span>
-              </div>
-              <div class="item">
-                <div class="ui horizontal label">Awards</div>
-                <span th:text="${omdbResponse.awards}"></span>
-              </div>
+
+              <dl class="divide-y divide-gray-200">
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Imdb</dt>
+                  <dd class="text-gray-900" th:text="${omdbResponse.imdb}"></dd>
+                </div>
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Released</dt>
+                  <dd
+                    class="text-gray-900"
+                    th:text="${omdbResponse.released}"
+                  ></dd>
+                </div>
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Director</dt>
+                  <dd
+                    class="text-gray-900"
+                    th:text="${omdbResponse.director}"
+                  ></dd>
+                </div>
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Writer</dt>
+                  <dd
+                    class="text-gray-900"
+                    th:text="${omdbResponse.writer}"
+                  ></dd>
+                </div>
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Actors</dt>
+                  <dd
+                    class="text-gray-900"
+                    th:text="${omdbResponse.actors}"
+                  ></dd>
+                </div>
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Plot</dt>
+                  <dd
+                    class="leading-relaxed text-gray-600"
+                    th:text="${omdbResponse.plot}"
+                  ></dd>
+                </div>
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Language</dt>
+                  <dd
+                    class="text-gray-900"
+                    th:text="${omdbResponse.language}"
+                  ></dd>
+                </div>
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Country</dt>
+                  <dd
+                    class="text-gray-900"
+                    th:text="${omdbResponse.country}"
+                  ></dd>
+                </div>
+                <div class="grid grid-cols-[8rem_1fr] gap-4 py-2 text-sm">
+                  <dt class="font-medium text-gray-500">Awards</dt>
+                  <dd
+                    class="text-gray-900"
+                    th:text="${omdbResponse.awards}"
+                  ></dd>
+                </div>
+              </dl>
+
               <form
                 th:action="@{/movies}"
                 th:object="${addOmdbResponse}"
@@ -156,18 +257,17 @@
                 <input type="hidden" th:field="*{language}" />
                 <input type="hidden" th:field="*{country}" />
                 <input type="hidden" th:field="*{awards}" />
-                <div class="ui fluid buttons">
+                <div class="mt-6 flex gap-3">
                   <button
-                    class="ui positive button"
+                    class="flex-1 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
                     type="submit"
                     th:name="action"
                     th:value="add"
                   >
                     Add
                   </button>
-                  <div class="or"></div>
                   <button
-                    class="ui button"
+                    class="flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
                     type="submit"
                     th:name="action"
                     th:value="cancel"
@@ -179,11 +279,58 @@
             </div>
           </div>
         </div>
+
+        <!-- Movie grid -->
+        <div
+          class="flex flex-wrap justify-center gap-6"
+          th:if="${omdbResponse} == null and ${!#lists.isEmpty(movies)}"
+        >
+          <a
+            th:each="movie:${movies}"
+            th:href="@{/movies/{imdb}(imdb=${movie.imdb})}"
+            class="group w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-teal-500/60 hover:shadow-teal-600/20 sm:w-48"
+          >
+            <div class="aspect-[2/3] overflow-hidden bg-gray-100">
+              <img
+                th:src="@{${movie.poster}}"
+                th:alt="${movie.title}"
+                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+              />
+            </div>
+            <div class="px-4 py-3 text-center">
+              <h3
+                class="truncate font-semibold text-gray-900 group-hover:text-teal-600"
+                th:text="${movie.title}"
+              >
+                Title
+              </h3>
+            </div>
+          </a>
+        </div>
+
+        <!-- Empty state -->
+        <div
+          class="py-24 text-center"
+          th:if="${omdbResponse} == null and ${#lists.isEmpty(movies)}"
+        >
+          <svg
+            class="mx-auto h-12 w-12 text-gray-300"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V7.5m18 0V6a1.5 1.5 0 0 0-1.5-1.5h-15A1.5 1.5 0 0 0 3 6v1.5m18 0v.008l-9 4.5-9-4.5v-.008"
+            />
+          </svg>
+          <p class="mt-4 text-gray-500">No movies found</p>
+        </div>
       </div>
     </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>

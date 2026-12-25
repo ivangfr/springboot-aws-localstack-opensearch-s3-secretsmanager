@@ -3,76 +3,175 @@
   <head>
     <meta charset="UTF-8" />
     <title>Movies-UI</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.css"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #030712;
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #111827;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #374151;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #4b5563;
+      }
+
+      /* Fade-in for newly rendered items */
+      .fade-in {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Dismissing banners */
+      .banner-hidden {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      .banner {
+        transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+      }
+    </style>
   </head>
 
-  <body>
+  <body class="min-h-screen text-gray-200">
     <main>
-      <div class="ui inverted stackable massive menu">
-        <a th:href="@{/movies}" class="header item">Movies-UI</a>
-        <form
-          th:action="@{/movies/search}"
-          th:object="${searchRequest}"
-          method="post"
+      <!-- Navbar -->
+      <nav class="border-b border-gray-800 bg-gray-900/80 backdrop-blur">
+        <div
+          class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div class="ui category search item">
-            <div class="ui icon input">
+          <a
+            th:href="@{/movies}"
+            class="flex items-center gap-2 text-lg font-bold tracking-tight text-teal-400"
+          >
+            <svg
+              class="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V7.5m18 0V6a1.5 1.5 0 0 0-1.5-1.5h-15A1.5 1.5 0 0 0 3 6v1.5m18 0v.008l-9 4.5-9-4.5v-.008"
+              />
+            </svg>
+            Movies-UI
+          </a>
+          <form
+            th:action="@{/movies/search}"
+            th:object="${searchRequest}"
+            method="post"
+          >
+            <div class="relative">
+              <svg
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="m21 21-5.25-5.25M21 21H13.5M9 16.5h1.5"
+                />
+              </svg>
               <input
-                class="prompt"
                 type="text"
                 autocomplete="off"
                 th:field="*{text}"
                 placeholder="Search a movie by title..."
+                class="w-full rounded-lg border border-gray-700 bg-gray-800 py-2 pl-9 pr-4 text-sm text-gray-200 placeholder-gray-500 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500 sm:w-72"
               />
-              <i class="search icon"></i>
             </div>
-          </div>
-        </form>
-      </div>
+          </form>
+        </div>
+      </nav>
 
-      <div
-        class="ui floating positive message"
-        th:if="${message}"
-        style="cursor: pointer"
-      >
-        <div class="ui center aligned header" th:text="${message}"></div>
-      </div>
-      <div
-        class="ui floating negative message"
-        th:if="${error}"
-        style="cursor: pointer"
-      >
-        <div class="ui center aligned header" th:text="${error}"></div>
-      </div>
-
-      <div class="ui container">
+      <div class="mx-auto max-w-7xl px-4 py-8">
+        <!-- Banners -->
         <div
-          class="ui four stackable doubling centered link cards"
-          style="margin-top: 10px"
+          class="banner fade-in mb-6 cursor-pointer rounded-lg border border-teal-700/50 bg-teal-900/30 px-4 py-3 text-center text-sm font-medium text-teal-300"
+          th:if="${message}"
+          th:text="${message}"
+          onclick="dismissBanner(this)"
+        ></div>
+        <div
+          class="banner fade-in mb-6 cursor-pointer rounded-lg border border-red-700/50 bg-red-900/30 px-4 py-3 text-center text-sm font-medium text-red-300"
+          th:if="${error}"
+          th:text="${error}"
+          onclick="dismissBanner(this)"
+        ></div>
+
+        <!-- Movie grid -->
+        <div
+          class="flex flex-wrap justify-center gap-8"
+          th:if="${!#lists.isEmpty(movies)}"
         >
           <a
-            class="ui centered card"
             th:each="movie:${movies}"
             th:href="@{/movies/{imdb}(imdb=${movie.imdb})}"
+            class="group w-full overflow-hidden rounded-2xl border border-gray-800 bg-gray-900 shadow-lg transition duration-200 hover:-translate-y-1 hover:border-teal-600/50 hover:shadow-teal-900/30 sm:w-64 lg:w-72"
           >
-            <div class="image">
-              <img th:src="@{${movie.poster}}" />
+            <div class="aspect-[2/3] overflow-hidden bg-gray-800">
+              <img
+                th:src="@{${movie.poster}}"
+                th:alt="${movie.title}"
+                class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+              />
             </div>
-            <div class="content">
-              <div class="ui center aligned header" th:text="${movie.title}">
+            <div class="px-5 py-4 text-center">
+              <h3
+                class="truncate text-base font-semibold tracking-wide text-gray-100 group-hover:text-teal-400"
+                th:text="${movie.title}"
+              >
                 Title
-              </div>
+              </h3>
             </div>
           </a>
+        </div>
+
+        <!-- Empty state -->
+        <div class="py-24 text-center" th:if="${#lists.isEmpty(movies)}">
+          <svg
+            class="mx-auto h-12 w-12 text-gray-700"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 7.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V7.5m18 0V6a1.5 1.5 0 0 0-1.5-1.5h-15A1.5 1.5 0 0 0 3 6v1.5m18 0v.008l-9 4.5-9-4.5v-.008"
+            />
+          </svg>
+          <p class="mt-4 text-gray-500">No movies found</p>
         </div>
       </div>
     </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>

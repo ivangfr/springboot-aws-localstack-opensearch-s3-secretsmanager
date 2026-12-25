@@ -2,115 +2,336 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <title>Movies-Api</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.css"
-    />
+    <title>Movies-API</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #f3f4f6;
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f3f4f6;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+      }
+
+      /* Light file input */
+      input[type="file"]::file-selector-button {
+        margin-right: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        background-color: #f9fafb;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #374151;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      input[type="file"]::file-selector-button:hover {
+        background-color: #f3f4f6;
+      }
+    </style>
   </head>
 
-  <body>
+  <body class="min-h-screen text-gray-900">
     <main>
-      <div class="ui stackable menu">
-        <a th:href="@{/movies}" class="header item">< Back</a>
-      </div>
+      <!-- Navbar -->
+      <nav class="border-b border-gray-200 bg-white shadow-sm">
+        <div class="mx-auto max-w-7xl px-4 py-3">
+          <a
+            th:href="@{/movies}"
+            class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-teal-600"
+          >
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"
+              />
+            </svg>
+            Back to movies
+          </a>
+        </div>
+      </nav>
 
-      <div class="ui container">
-        <div class="ui two column grid">
-          <div class="five wide column">
-            <img class="ui centered image" th:src="@{${movie.poster}}" />
+      <div class="mx-auto max-w-5xl px-4 py-8">
+        <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_2fr]">
+          <!-- Poster -->
+          <div>
+            <img
+              th:src="@{${movie.poster}}"
+              th:alt="${movie.title}"
+              class="w-full rounded-xl border border-gray-200 shadow-lg"
+            />
           </div>
-          <div class="eleven wide column">
-            <div class="ui large segment">
-              <form
-                class="ui form"
-                th:action="@{/movies}"
-                th:object="${movie}"
-                th:method="put"
-                enctype="multipart/form-data"
-              >
-                <input type="hidden" th:field="*{poster}" />
-                <div class="three fields">
-                  <div class="required field">
-                    <label>Imdb</label>
-                    <input type="text" readonly="" th:field="*{imdb}" />
-                  </div>
-                  <div class="required field">
-                    <label>Title</label>
-                    <input type="text" th:field="*{title}" />
-                  </div>
-                  <div class="field">
-                    <label>Year</label>
-                    <input type="number" th:field="*{year}" />
-                  </div>
-                </div>
-                <div class="field">
-                  <label>Poster File</label>
+
+          <!-- Edit form -->
+          <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h1 class="mb-6 text-xl font-bold tracking-tight text-gray-900">
+              Edit movie
+            </h1>
+            <form
+              th:action="@{/movies}"
+              th:object="${movie}"
+              th:method="put"
+              enctype="multipart/form-data"
+            >
+              <input type="hidden" th:field="*{poster}" />
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label
+                    for="imdb"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Imdb <span class="text-teal-600">*</span>
+                  </label>
                   <input
-                    type="file"
-                    name="posterFile"
-                    accept=".jpg, .jpeg, .png"
+                    id="imdb"
+                    type="text"
+                    readonly
+                    th:field="*{imdb}"
+                    class="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-gray-500 outline-none"
                   />
                 </div>
-                <div class="three fields">
-                  <div class="field">
-                    <label>Released</label>
-                    <input type="text" th:field="*{released}" />
-                  </div>
-                  <div class="field">
-                    <label>Imdb Rating</label>
-                    <input type="number" step="0.1" th:field="*{imdbRating}" />
-                  </div>
-                  <div class="field">
-                    <label>Runtime</label>
-                    <input type="text" th:field="*{runtime}" />
-                  </div>
+                <div>
+                  <label
+                    for="title"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Title <span class="text-teal-600">*</span>
+                  </label>
+                  <input
+                    id="title"
+                    type="text"
+                    required
+                    th:field="*{title}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
                 </div>
-                <div class="field">
-                  <label>Genre</label>
-                  <input type="text" th:field="*{genre}" />
+                <div>
+                  <label
+                    for="year"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                    >Year</label
+                  >
+                  <input
+                    id="year"
+                    type="number"
+                    th:field="*{year}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
                 </div>
-                <div class="two fields">
-                  <div class="field">
-                    <label>Director</label>
-                    <input type="text" th:field="*{director}" />
-                  </div>
-                  <div class="field">
-                    <label>Writer</label>
-                    <input type="text" th:field="*{writer}" />
-                  </div>
+              </div>
+
+              <div class="mt-4">
+                <label
+                  for="posterFile"
+                  class="mb-1 block text-xs font-semibold text-gray-500"
+                >
+                  Poster File
+                </label>
+                <input
+                  id="posterFile"
+                  type="file"
+                  name="posterFile"
+                  accept=".jpg, .jpeg, .png"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-600"
+                />
+              </div>
+
+              <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label
+                    for="released"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Released
+                  </label>
+                  <input
+                    id="released"
+                    type="text"
+                    th:field="*{released}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
                 </div>
-                <div class="field">
-                  <label>Actors</label>
-                  <input type="text" th:field="*{actors}" />
+                <div>
+                  <label
+                    for="imdbRating"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Imdb Rating
+                  </label>
+                  <input
+                    id="imdbRating"
+                    type="number"
+                    step="0.1"
+                    th:field="*{imdbRating}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
                 </div>
-                <div class="field">
-                  <label>Plot</label>
-                  <textarea type="text" rows="2" th:field="*{plot}"></textarea>
+                <div>
+                  <label
+                    for="runtime"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Runtime
+                  </label>
+                  <input
+                    id="runtime"
+                    type="text"
+                    th:field="*{runtime}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
                 </div>
-                <div class="three fields">
-                  <div class="field">
-                    <label>Awards</label>
-                    <input type="text" th:field="*{awards}" />
-                  </div>
-                  <div class="field">
-                    <label>Country</label>
-                    <input type="text" th:field="*{country}" />
-                  </div>
-                  <div class="field">
-                    <label>Language</label>
-                    <input type="text" th:field="*{language}" />
-                  </div>
+              </div>
+
+              <div class="mt-4">
+                <label
+                  for="genre"
+                  class="mb-1 block text-xs font-semibold text-gray-500"
+                  >Genre</label
+                >
+                <input
+                  id="genre"
+                  type="text"
+                  th:field="*{genre}"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                />
+              </div>
+
+              <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    for="director"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Director
+                  </label>
+                  <input
+                    id="director"
+                    type="text"
+                    th:field="*{director}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
                 </div>
-                <button class="ui blue fluid button" type="submit">Save</button>
-              </form>
-            </div>
+                <div>
+                  <label
+                    for="writer"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Writer
+                  </label>
+                  <input
+                    id="writer"
+                    type="text"
+                    th:field="*{writer}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <label
+                  for="actors"
+                  class="mb-1 block text-xs font-semibold text-gray-500"
+                >
+                  Actors
+                </label>
+                <input
+                  id="actors"
+                  type="text"
+                  th:field="*{actors}"
+                  class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                />
+              </div>
+
+              <div class="mt-4">
+                <label
+                  for="plot"
+                  class="mb-1 block text-xs font-semibold text-gray-500"
+                  >Plot</label
+                >
+                <textarea
+                  id="plot"
+                  rows="3"
+                  th:field="*{plot}"
+                  class="w-full resize-none rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                ></textarea>
+              </div>
+
+              <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label
+                    for="awards"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Awards
+                  </label>
+                  <input
+                    id="awards"
+                    type="text"
+                    th:field="*{awards}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="country"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Country
+                  </label>
+                  <input
+                    id="country"
+                    type="text"
+                    th:field="*{country}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
+                </div>
+                <div>
+                  <label
+                    for="language"
+                    class="mb-1 block text-xs font-semibold text-gray-500"
+                  >
+                    Language
+                  </label>
+                  <input
+                    id="language"
+                    type="text"
+                    th:field="*{language}"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                  />
+                </div>
+              </div>
+
+              <button
+                class="mt-6 w-full rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+                type="submit"
+              >
+                Save
+              </button>
+            </form>
           </div>
         </div>
       </div>
     </main>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.js"></script>
   </body>
 </html>
